@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CYBER CHIPTUNE & SFX FORGE // Retro Sound & Piano Code Studio</title>
-    <meta name="theme-color" content="#39f7e7">
     <style>
         :root {
             --bg-dark: #090d16;
@@ -70,7 +69,7 @@
             border: 1px solid var(--accent-cyan);
             white-space: nowrap;
         }
-        /* サイバーPWAヘッダー＆フッター */
+        /* サイバーヘッダー＆フッター */
         .cyber-header {
             background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(9, 13, 22, 0.98));
             border: 1px solid rgba(0, 240, 255, 0.45);
@@ -109,16 +108,6 @@
             align-items: center;
             gap: 6px;
             flex-wrap: wrap;
-        }
-        .pwa-pill {
-            font-size: 10px;
-            font-weight: bold;
-            color: var(--accent-green);
-            background: rgba(0, 255, 136, 0.12);
-            border: 1px solid var(--accent-green);
-            padding: 3px 8px;
-            border-radius: 999px;
-            white-space: nowrap;
         }
         .cyber-footer {
             margin-top: 4px;
@@ -270,26 +259,6 @@
             width: 100%;
             accent-color: var(--accent-cyan);
         }
-        .chip-wrap {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .chip {
-            background: #1e293b;
-            border: 1px solid #334155;
-            color: var(--text-main);
-            padding: 5px 8px;
-            border-radius: 5px;
-            font-size: 11px;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-        .chip:hover, .chip.active {
-            border-color: var(--accent-cyan);
-            color: var(--accent-cyan);
-            background: rgba(0, 240, 255, 0.1);
-        }
         .preset-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -367,7 +336,6 @@
             color: #a5f3fc;
             line-height: 1.4;
         }
-        /* ピアノ鍵盤 UI */
         .piano-wrapper {
             background: #06090f;
             border: 1px solid #1e293b;
@@ -505,7 +473,6 @@
             </div>
         </div>
         <div class="header-meta">
-            <span class="pwa-pill">PWA READY</span>
             <span class="badge">Web Audio · WAV · Share</span>
         </div>
     </header>
@@ -516,7 +483,6 @@
         <button type="button" class="tab-btn" onclick="switchTab('piano', this)">🎹 3. ピアノ鍵盤＆自作メロディ工房</button>
     </div>
 
-    <!-- ==================== TAB 1: SFX ==================== -->
     <div id="tab-sfx" class="tab-section active">
         <div class="grid-2">
             <div class="panel">
@@ -584,7 +550,6 @@
         </div>
     </div>
 
-    <!-- ==================== TAB 2: BGM CATALOG ==================== -->
     <div id="tab-bgm" class="tab-section">
         <div class="grid-2">
             <div class="panel">
@@ -629,7 +594,6 @@
         </div>
     </div>
 
-    <!-- ==================== TAB 3: PIANO & COMPOSER ==================== -->
     <div id="tab-piano" class="tab-section">
         <div class="grid-2">
             <div class="panel">
@@ -697,8 +661,8 @@
 
     <footer class="cyber-footer">
         <div class="footer-left">
-            <span class="footer-studio">HONDA-OSAMU STUDIO // CYBER AUDIO PWA</span>
-            <span>素材リンク不要 · ブラウザ単体動作 · ホーム画面追加でアプリ化対応</span>
+            <span class="footer-studio">HONDA-OSAMU STUDIO // CYBER AUDIO LAB</span>
+            <span>素材リンク不要 · ブラウザ単体動作 · スタンドアロンサウンド＆コードスタジオ版</span>
         </div>
         <div class="footer-right">
             <button type="button" class="footer-btn" onclick="stopAllAudio(); showToast('全サウンド再生を停止しました！');">⏹ 全音声停止</button>
@@ -710,7 +674,6 @@
 <div id="toast" class="toast"></div>
 
 <script>
-    // ==================== DATA DEFINITIONS ====================
     const SFX_PRESETS = [
         { id: 'coin', name: '🪙 コイン獲得', cat: 'item', wave: 'square', notes: [[987.77, 0, 0.06], [1318.51, 0.06, 0.18]] },
         { id: 'jump', name: '⬆ ジャンプ', cat: 'action', wave: 'square', notes: [[330, 0, 0.05], [440, 0.04, 0.05], [660, 0.08, 0.09]] },
@@ -757,10 +720,8 @@
     let selectedBgm = BGM_PRESETS[0];
     let audioCtx = null;
     let activeLoopTimer = null;
-    let activeLoopType = null; // 'bgm' | 'piano'
+    let activeLoopType = null;
     let loopStep = 0;
-
-    // ピアノ16ステップシーケンサー状態
     let pianoSteps = Array(16).fill(null);
     let selectedSeqIndex = 0;
 
@@ -846,7 +807,6 @@
         document.querySelectorAll('.seq-step').forEach(el => el.classList.remove('playing'));
     }
 
-    // ==================== SFX LOGIC ====================
     function renderSfxList() {
         const cat = document.getElementById('sfx-cat-filter').value;
         const q = document.getElementById('sfx-search').value.trim().toLowerCase();
@@ -946,7 +906,6 @@ function playSfx_${selectedSfx.id.replace(/[^a-zA-Z0-9_]/g, '_')}() {
         playCurrentSfx();
     }
 
-    // ==================== BGM CATALOG LOGIC ====================
     function renderBgmList() {
         const grid = document.getElementById('bgm-preset-grid');
         grid.innerHTML = '';
@@ -1025,7 +984,6 @@ const bgmTimer = setInterval(() => {
         activeLoopTimer = setInterval(tick, Math.round((60 / initBpm / 2) * 1000));
     }
 
-    // ==================== PIANO & COMPOSER LOGIC ====================
     function midiToFreq(midi) {
         return Number((440 * Math.pow(2, (midi - 69) / 12)).toFixed(2));
     }
@@ -1034,8 +992,8 @@ const bgmTimer = setInterval(() => {
         const container = document.getElementById('piano-keys');
         container.innerHTML = '';
         const baseOctave = parseInt(document.getElementById('piano-octave').value, 10) || 4;
-        const startMidi = (baseOctave + 1) * 12; // C of baseOctave
-        const semitoneOffsets = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; // C to E (+1 oct)
+        const startMidi = (baseOctave + 1) * 12;
+        const semitoneOffsets = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
         const whiteIndices = [];
         semitoneOffsets.forEach(off => {
@@ -1222,7 +1180,6 @@ function playCustomMelody(loop = false) {
         activeLoopTimer = setInterval(tick, Math.round(stepSec * 1000));
     }
 
-    // ==================== WAV RENDERING & WEB SHARE ====================
     function sampleWave(wave, phase) {
         const p = phase - Math.floor(phase);
         if (wave === 'square') return p < 0.5 ? 1 : -1;
@@ -1346,7 +1303,6 @@ function playCustomMelody(loop = false) {
             } catch (e) {
                 if (e && e.name === 'AbortError') return;
             }
-            // ファイル共有非対応ブラウザはテキストのみ共有へフォールバック
             try {
                 await navigator.share({ title: `Chiptune ${mode.toUpperCase()} Code`, text: codeText });
                 showToast('コードを共有しました！');
@@ -1361,47 +1317,7 @@ function playCustomMelody(loop = false) {
         showToast('共有非対応環境のため、コードコピー＆WAV保存を実行しました！');
     }
 
-    function initCyberPwaManifest() {
-        try {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192"><rect width="64" height="64" rx="14" fill="#090d16"/><rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#00f0ff" stroke-width="2"/><path d="M26 44V18l22-4v24" fill="none" stroke="#00ff88" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="44" r="6" fill="#00f0ff"/><circle cx="42" cy="40" r="6" fill="#c084fc"/></svg>`;
-            const iconB64 = btoa(unescape(encodeURIComponent(svgIcon)));
-            const iconUri = `data:image/svg+xml;base64,${iconB64}`;
-
-            let iconLink = document.querySelector('link[rel="icon"]');
-            if (!iconLink) {
-                iconLink = document.createElement('link');
-                iconLink.rel = 'icon';
-                document.head.appendChild(iconLink);
-            }
-            iconLink.href = iconUri;
-
-            const manifest = {
-                name: "Cyber Chiptune & SFX Forge",
-                short_name: "ChiptunePWA",
-                start_url: "./",
-                display: "standalone",
-                background_color: "#090d16",
-                theme_color: "#00f0ff",
-                icons: [{
-                    src: iconUri,
-                    sizes: "192x192",
-                    type: "image/svg+xml",
-                    purpose: "any"
-                }]
-            };
-            const manB64 = btoa(unescape(encodeURIComponent(JSON.stringify(manifest))));
-            let manLink = document.querySelector('link[rel="manifest"]');
-            if (!manLink) {
-                manLink = document.createElement('link');
-                manLink.rel = 'manifest';
-                document.head.appendChild(manLink);
-            }
-            manLink.href = `data:application/manifest+json;base64,${manB64}`;
-        } catch (e) {}
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
-        initCyberPwaManifest();
         initVisualizers();
         renderSfxList();
         updateSfxOutput();
