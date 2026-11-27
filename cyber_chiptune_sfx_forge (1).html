@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER CHIPTUNE & SFX FORGE // Retro Sound & Piano Code Studio</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: #111827;
+            --border-color: #1f2937;
+            --accent-cyan: #00f0ff;
+            --accent-green: #00ff88;
+            --accent-yellow: #fde047;
+            --accent-pink: #ff0055;
+            --accent-purple: #c084fc;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: clip;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Meiryo, monospace;
+        }
+        body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 1140px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--accent-cyan);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.45);
+            overflow-wrap: anywhere;
+        }
+        .badge {
+            font-size: 11px;
+            background: rgba(0, 240, 255, 0.12);
+            color: var(--accent-cyan);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--accent-cyan);
+            white-space: nowrap;
+        }
+        /* サイバーPWAヘッダー＆フッター */
+        .cyber-header {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(9, 13, 22, 0.98));
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            border-bottom: 2px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.14);
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .header-icon-box {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            border-radius: 10px;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+        }
+        .header-sub {
+            font-size: 10px;
+            color: var(--accent-green);
+            letter-spacing: 0.6px;
+            margin-top: 2px;
+            overflow-wrap: anywhere;
+        }
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .pwa-pill {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.12);
+            border: 1px solid var(--accent-green);
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .cyber-footer {
+            margin-top: 4px;
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(6, 9, 15, 0.98));
+            border: 1px solid #1e293b;
+            border-top: 2px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .footer-left {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+        .footer-studio {
+            font-weight: bold;
+            color: var(--accent-cyan);
+            letter-spacing: 0.6px;
+        }
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .footer-btn {
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .footer-btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-dark);
+        }
+        .tab-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        @media (max-width: 600px) {
+            .tab-bar { grid-template-columns: 1fr; }
+        }
+        .tab-btn {
+            background: var(--panel-bg);
+            border: 1px solid #334155;
+            color: var(--text-muted);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+            text-align: center;
+        }
+        .tab-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        .tab-btn.active {
+            background: rgba(0, 240, 255, 0.14);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+        }
+        .tab-section { display: none; flex-direction: column; gap: 14px; }
+        .tab-section.active { display: flex; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 14px;
+            width: 100%;
+            min-width: 0;
+        }
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            width: 100%;
+            min-width: 0;
+        }
+        .panel-title {
+            font-size: 12px;
+            color: var(--accent-cyan);
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .control-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            min-width: 0;
+        }
+        @media (max-width: 520px) {
+            .control-row { grid-template-columns: 1fr; }
+        }
+        .label-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+            min-width: 0;
+        }
+        input[type="text"], input[type="number"], select, textarea {
+            background: var(--bg-dark);
+            border: 1px solid #334155;
+            color: var(--text-main);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+            width: 100%;
+            min-width: 0;
+            font-family: monospace;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-cyan);
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-cyan);
+        }
+        .chip-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .chip {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: var(--text-main);
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .chip:hover, .chip.active {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.1);
+        }
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 7px;
+            max-height: 290px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .preset-item {
+            background: #06090f;
+            border: 1px solid #1e293b;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: left;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .preset-item:hover, .preset-item.active {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.2);
+        }
+        .preset-item-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--accent-green);
+        }
+        .preset-item-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .btn-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        @media (max-width: 520px) {
+            .btn-grid, .btn-grid-3 { grid-template-columns: 1fr; }
+        }
+        .btn {
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 9px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+            text-align: center;
+            width: 100%;
+        }
+        .btn:hover { background: var(--accent-cyan); color: var(--bg-dark); }
+        .btn-green { border-color: var(--accent-green); color: var(--accent-green); }
+        .btn-green:hover { background: var(--accent-green); color: var(--bg-dark); }
+        .btn-yellow { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+        .btn-yellow:hover { background: var(--accent-yellow); color: var(--bg-dark); }
+        .btn-pink { border-color: var(--accent-pink); color: var(--accent-pink); }
+        .btn-pink:hover { background: var(--accent-pink); color: var(--bg-dark); }
+        .btn-purple { border-color: var(--accent-purple); color: var(--accent-purple); }
+        .btn-purple:hover { background: var(--accent-purple); color: var(--bg-dark); }
+
+        textarea.code-out {
+            height: 115px;
+            font-size: 11px;
+            resize: vertical;
+            color: #a5f3fc;
+            line-height: 1.4;
+        }
+        /* ピアノ鍵盤 UI */
+        .piano-wrapper {
+            background: #06090f;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 10px;
+            overflow-x: auto;
+        }
+        .piano-keys {
+            position: relative;
+            height: 128px;
+            min-width: 490px;
+            display: flex;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .white-key {
+            flex: 1;
+            background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+            border: 1px solid #334155;
+            border-radius: 0 0 6px 6px;
+            color: #0f172a;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 6px;
+            cursor: pointer;
+            z-index: 1;
+        }
+        .white-key:active, .white-key.pressed {
+            background: var(--accent-cyan);
+            color: #090d16;
+        }
+        .black-key {
+            position: absolute;
+            top: 0;
+            width: 6.2%;
+            height: 76px;
+            background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 0 0 5px 5px;
+            color: var(--accent-cyan);
+            font-size: 9px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 5px;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .black-key:active, .black-key.pressed {
+            background: var(--accent-pink);
+            color: #ffffff;
+        }
+        .seq-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+        }
+        @media (max-width: 520px) {
+            .seq-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        .seq-step {
+            background: #06090f;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 6px 4px;
+            text-align: center;
+            font-size: 10px;
+            cursor: pointer;
+            transition: 0.12s;
+        }
+        .seq-step.selected {
+            border-color: var(--accent-yellow);
+            box-shadow: 0 0 8px rgba(253, 224, 71, 0.3);
+        }
+        .seq-step.playing {
+            border-color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.18);
+        }
+        .seq-step-num { color: var(--text-muted); font-size: 9px; }
+        .seq-step-note { color: var(--accent-cyan); font-weight: bold; font-size: 11px; margin-top: 2px; }
+
+        .viz-bar-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 36px;
+            background: #06090f;
+            border: 1px solid #1e293b;
+            border-radius: 6px;
+            padding: 4px 6px;
+        }
+        .viz-bar {
+            flex: 1;
+            background: var(--accent-cyan);
+            height: 15%;
+            border-radius: 2px;
+            transition: height 0.08s ease;
+        }
+        .toast {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.96);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 999;
+            display: none;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="cyber-header">
+        <div class="header-brand">
+            <div class="header-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+            </div>
+            <div>
+                <h1>CYBER CHIPTUNE &amp; SFX FORGE</h1>
+                <div class="header-sub">RETRO SOUND · PIANO SEQUENCER · ZERO-LINK JS CODE &amp; WAV STUDIO</div>
+            </div>
+        </div>
+        <div class="header-meta">
+            <span class="pwa-pill">PWA READY</span>
+            <span class="badge">Web Audio · WAV · Share</span>
+        </div>
+    </header>
+
+    <div class="tab-bar">
+        <button type="button" class="tab-btn active" onclick="switchTab('sfx', this)">⚡ 1. 効果音 (SFX) 大量プリセット＆カスタム</button>
+        <button type="button" class="tab-btn" onclick="switchTab('bgm', this)">🎼 2. レトロBGMカタログ (10種ループ)</button>
+        <button type="button" class="tab-btn" onclick="switchTab('piano', this)">🎹 3. ピアノ鍵盤＆自作メロディ工房</button>
+    </div>
+
+    <!-- ==================== TAB 1: SFX ==================== -->
+    <div id="tab-sfx" class="tab-section active">
+        <div class="grid-2">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🎮 効果音プリセット一覧（タップで即試聴＆コード化）</span>
+                    <span id="sfx-count-badge" style="color:var(--accent-green);">24 presets</span>
+                </div>
+
+                <div class="control-row">
+                    <div class="label-group">
+                        <span>カテゴリ絞り込み</span>
+                        <select id="sfx-cat-filter" onchange="renderSfxList()">
+                            <option value="all" selected>すべて表示</option>
+                            <option value="action">アクション・ジャンプ・攻撃</option>
+                            <option value="item">コイン・回復・パワーアップ</option>
+                            <option value="ui">決定・キャンセル・着信・アラート</option>
+                            <option value="damage">被弾・爆発・エラー・落下</option>
+                        </select>
+                    </div>
+                    <div class="label-group">
+                        <span>キーワード検索</span>
+                        <input type="text" id="sfx-search" placeholder="例: コイン, レーザー, 着信..." oninput="renderSfxList()">
+                    </div>
+                </div>
+
+                <div id="sfx-preset-grid" class="preset-grid"></div>
+
+                <div class="panel-title" style="margin-top:4px;">🎛️ リアルタイム波形・ピッチ微調整（自分好みに改造）</div>
+                <div class="control-row">
+                    <div class="label-group">
+                        <span>波形タイプ (Wave)</span>
+                        <select id="sfx-wave" onchange="updateSfxOutput()">
+                            <option value="square" selected>square (ファミコン/ガラケー矩形波)</option>
+                            <option value="triangle">triangle (丸みのある三角波)</option>
+                            <option value="sawtooth">sawtooth (鋭いノコギリ波)</option>
+                            <option value="sine">sine (クリアなサイン波)</option>
+                        </select>
+                    </div>
+                    <div class="label-group">
+                        <span>テンポ倍率 (速度): <strong id="sfx-speed-lbl" style="color:var(--accent-cyan);">1.0x</strong></span>
+                        <input type="range" id="sfx-speed" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateSfxOutput()">
+                    </div>
+                </div>
+                <div class="label-group">
+                    <span>ピッチシフト (音の高さ): <strong id="sfx-pitch-lbl" style="color:var(--accent-yellow);">1.00x</strong></span>
+                    <input type="range" id="sfx-pitch" min="0.5" max="2.0" step="0.05" value="1.0" oninput="updateSfxOutput()">
+                </div>
+
+                <div class="btn-grid-3">
+                    <button type="button" class="btn btn-green" onclick="playCurrentSfx()">▶ もう1回鳴らす</button>
+                    <button type="button" class="btn btn-yellow" onclick="randomizeSfx()">🎲 ランダム音ガチャ</button>
+                    <button type="button" class="btn btn-purple" onclick="downloadWav('sfx')">💾 WAVファイル保存</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">💻 ゲーム＆アプリ埋め込み用 SFX JSコード</div>
+                <div class="viz-bar-wrap" id="viz-sfx"></div>
+                <textarea id="sfx-code-box" class="code-out" style="height:260px;" readonly></textarea>
+                <div class="btn-grid">
+                    <button type="button" class="btn" onclick="copyText('sfx-code-box', 'SFXコードをコピーしました！')">📋 JSコードをコピー</button>
+                    <button type="button" class="btn btn-pink" onclick="shareContent('sfx')">📤 Web Share (WAV＋コード共有)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 2: BGM CATALOG ==================== -->
+    <div id="tab-bgm" class="tab-section">
+        <div class="grid-2">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🎵 ゲーム＆アプリ用 レトロBGMプリセット (10曲)</span>
+                    <span style="color:var(--accent-purple);">ループ再生＆WAV書き出し</span>
+                </div>
+
+                <div id="bgm-preset-grid" class="preset-grid" style="max-height:330px;"></div>
+
+                <div class="control-row">
+                    <div class="label-group">
+                        <span>BGM波形</span>
+                        <select id="bgm-wave" onchange="updateBgmOutput()">
+                            <option value="square" selected>square (ピコピコ矩形波)</option>
+                            <option value="triangle">triangle (やさしい三角波)</option>
+                            <option value="sawtooth">sawtooth (シンセリード風)</option>
+                        </select>
+                    </div>
+                    <div class="label-group">
+                        <span>BPM (テンポ): <strong id="bgm-bpm-lbl" style="color:var(--accent-green);">135</strong></span>
+                        <input type="range" id="bgm-bpm" min="80" max="200" step="5" value="135" oninput="updateBgmOutput()">
+                    </div>
+                </div>
+
+                <div class="btn-grid-3">
+                    <button type="button" class="btn btn-green" id="bgm-play-btn" onclick="toggleCatalogBgm()">▶ BGMループ再生</button>
+                    <button type="button" class="btn btn-purple" onclick="downloadWav('bgm')">💾 BGMをWAV保存</button>
+                    <button type="button" class="btn btn-pink" onclick="stopAllAudio()">⏹ 停止</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">💻 ゲーム＆アプリ埋め込み用 BGMループJSコード</div>
+                <div class="viz-bar-wrap" id="viz-bgm"></div>
+                <textarea id="bgm-code-box" class="code-out" style="height:260px;" readonly></textarea>
+                <div class="btn-grid">
+                    <button type="button" class="btn" onclick="copyText('bgm-code-box', 'BGMコードをコピーしました！')">📋 BGMコードをコピー</button>
+                    <button type="button" class="btn btn-pink" onclick="shareContent('bgm')">📤 Web Share (WAV＋コード共有)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 3: PIANO & COMPOSER ==================== -->
+    <div id="tab-piano" class="tab-section">
+        <div class="grid-2">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🎹 ピアノ鍵盤タップで自作フレーズ＆BGM作成</span>
+                    <span style="color:var(--accent-yellow);">押した音がステップに自動入力！</span>
+                </div>
+
+                <div class="control-row">
+                    <div class="label-group">
+                        <span>オクターブ帯域</span>
+                        <select id="piano-octave" onchange="renderPiano()">
+                            <option value="3">Low (C3〜E4 / ベース向け)</option>
+                            <option value="4" selected>Mid (C4〜E5 / 標準メロディ)</option>
+                            <option value="5">High (C5〜E6 / 着メロ・高音SE)</option>
+                        </select>
+                    </div>
+                    <div class="label-group">
+                        <span>音色波形 & BPM (<strong id="piano-bpm-lbl" style="color:var(--accent-cyan);">130</strong>)</span>
+                        <div style="display:flex; gap:6px;">
+                            <select id="piano-wave" onchange="updatePianoOutput()">
+                                <option value="square" selected>square</option>
+                                <option value="triangle">triangle</option>
+                                <option value="sine">sine</option>
+                                <option value="sawtooth">sawtooth</option>
+                            </select>
+                            <input type="number" id="piano-bpm" value="130" min="60" max="240" step="5" onchange="updatePianoOutput()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="piano-wrapper">
+                    <div id="piano-keys" class="piano-keys"></div>
+                </div>
+
+                <div class="label-group">
+                    <span>16ステップ・シーケンサー（枠をタップで選択 → 鍵盤を押すと音が入ります）</span>
+                    <div id="seq-grid" class="seq-grid"></div>
+                </div>
+
+                <div class="btn-grid-3">
+                    <button type="button" class="btn btn-yellow" onclick="insertRestStep()">🔇 休符(ー)を入れる</button>
+                    <button type="button" class="btn btn-cyan" onclick="fillDemoMelody()">✨ サンプル曲を入れる</button>
+                    <button type="button" class="btn btn-pink" onclick="clearSequence()">🗑 全ステップクリア</button>
+                </div>
+
+                <div class="btn-grid-3">
+                    <button type="button" class="btn btn-green" id="piano-play-btn" onclick="togglePianoSeq()">▶ 自作曲を再生</button>
+                    <button type="button" class="btn btn-purple" onclick="downloadWav('piano')">💾 自作曲をWAV保存</button>
+                    <button type="button" class="btn btn-pink" onclick="stopAllAudio()">⏹ 停止</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">💻 自作フレーズ JSコード（そのままコピペで使える！）</div>
+                <div class="viz-bar-wrap" id="viz-piano"></div>
+                <textarea id="piano-code-box" class="code-out" style="height:280px;" readonly></textarea>
+                <div class="btn-grid">
+                    <button type="button" class="btn" onclick="copyText('piano-code-box', '自作曲コードをコピーしました！')">📋 自作曲コードをコピー</button>
+                    <button type="button" class="btn btn-pink" onclick="shareContent('piano')">📤 Web Share (WAV＋コード共有)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="cyber-footer">
+        <div class="footer-left">
+            <span class="footer-studio">HONDA-OSAMU STUDIO // CYBER AUDIO PWA</span>
+            <span>素材リンク不要 · ブラウザ単体動作 · ホーム画面追加でアプリ化対応</span>
+        </div>
+        <div class="footer-right">
+            <button type="button" class="footer-btn" onclick="stopAllAudio(); showToast('全サウンド再生を停止しました！');">⏹ 全音声停止</button>
+            <button type="button" class="footer-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });">⬆ TOPへ戻る</button>
+        </div>
+    </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    // ==================== DATA DEFINITIONS ====================
+    const SFX_PRESETS = [
+        { id: 'coin', name: '🪙 コイン獲得', cat: 'item', wave: 'square', notes: [[987.77, 0, 0.06], [1318.51, 0.06, 0.18]] },
+        { id: 'jump', name: '⬆ ジャンプ', cat: 'action', wave: 'square', notes: [[330, 0, 0.05], [440, 0.04, 0.05], [660, 0.08, 0.09]] },
+        { id: 'high_jump', name: '🚀 ハイジャンプ', cat: 'action', wave: 'square', notes: [[261.63, 0, 0.04], [392, 0.04, 0.04], [523.25, 0.08, 0.05], [783.99, 0.13, 0.11]] },
+        { id: 'laser', name: '🔫 ビーム・レーザー', cat: 'action', wave: 'sawtooth', notes: [[1200, 0, 0.04], [850, 0.03, 0.04], [500, 0.06, 0.05], [240, 0.09, 0.06]] },
+        { id: 'sword', name: '⚔️ 剣を振る', cat: 'action', wave: 'triangle', notes: [[620, 0, 0.03], [310, 0.03, 0.05], [160, 0.06, 0.06]] },
+        { id: 'warp', name: '🌀 ワープ移動', cat: 'action', wave: 'sine', notes: [[300, 0, 0.05], [600, 0.05, 0.05], [400, 0.10, 0.05], [900, 0.15, 0.08], [1200, 0.22, 0.10]] },
+        { id: 'powerup', name: '⚡ パワーアップ', cat: 'item', wave: 'square', notes: [[330, 0, 0.06], [392, 0.06, 0.06], [659.25, 0.12, 0.06], [523.25, 0.18, 0.06], [587.33, 0.24, 0.06], [783.99, 0.30, 0.16]] },
+        { id: 'heal', name: '💚 HP回復キラッ', cat: 'item', wave: 'triangle', notes: [[523.25, 0, 0.07], [659.25, 0.07, 0.07], [783.99, 0.14, 0.07], [1046.5, 0.21, 0.16]] },
+        { id: 'oneup', name: '🍄 1UPメロディ', cat: 'item', wave: 'square', notes: [[659.25, 0, 0.08], [783.99, 0.09, 0.08], [1318.51, 0.18, 0.08], [1046.5, 0.27, 0.08], [1174.66, 0.36, 0.08], [1567.98, 0.45, 0.16]] },
+        { id: 'treasure', name: '🎁 宝箱オープン', cat: 'item', wave: 'square', notes: [[440, 0, 0.09], [493.88, 0.10, 0.09], [523.25, 0.20, 0.09], [587.33, 0.30, 0.26]] },
+        { id: 'ok', name: '✅ 決定ピコッ', cat: 'ui', wave: 'square', notes: [[880, 0, 0.05], [1174.66, 0.05, 0.09]] },
+        { id: 'cursor', name: '🕹 カーソル移動', cat: 'ui', wave: 'square', notes: [[660, 0, 0.04]] },
+        { id: 'cancel', name: '↩ キャンセル', cat: 'ui', wave: 'square', notes: [[523.25, 0, 0.05], [349.23, 0.05, 0.09]] },
+        { id: 'pause', name: '⏸ ポーズ音', cat: 'ui', wave: 'square', notes: [[659.25, 0, 0.06], [523.25, 0.07, 0.06], [659.25, 0.14, 0.06], [523.25, 0.21, 0.08]] },
+        { id: 'ring', name: '📱 ガラケー着信ピピピ', cat: 'ui', wave: 'square', notes: [[1046.5, 0, 0.05], [1318.51, 0.06, 0.05], [1046.5, 0.12, 0.05], [1318.51, 0.18, 0.05], [1567.98, 0.25, 0.14]] },
+        { id: 'mail', name: '✉️ メール受信メロ', cat: 'ui', wave: 'square', notes: [[783.99, 0, 0.08], [1046.5, 0.09, 0.08], [987.77, 0.18, 0.08], [1318.51, 0.27, 0.18]] },
+        { id: 'fanfare', name: '🚩 ステージクリア', cat: 'item', wave: 'square', notes: [[523.25, 0, 0.09], [659.25, 0.10, 0.09], [783.99, 0.20, 0.09], [1046.5, 0.30, 0.18], [783.99, 0.50, 0.09], [1046.5, 0.60, 0.28]] },
+        { id: 'hit', name: '💥 ダメージ被弾', cat: 'damage', wave: 'sawtooth', notes: [[220, 0, 0.05], [150, 0.05, 0.06], [95, 0.11, 0.09]] },
+        { id: 'explosion', name: '💣 レトロ爆発音', cat: 'damage', wave: 'sawtooth', notes: [[160, 0, 0.06], [110, 0.05, 0.07], [75, 0.11, 0.09], [52, 0.18, 0.14]] },
+        { id: 'error', name: '🚨 ブブーッ警告', cat: 'damage', wave: 'sawtooth', notes: [[146.83, 0, 0.11], [138.59, 0.14, 0.18]] },
+        { id: 'fall', name: '🕳 穴に落下ヒュー', cat: 'damage', wave: 'triangle', notes: [[780, 0, 0.06], [620, 0.06, 0.06], [460, 0.12, 0.06], [310, 0.18, 0.07], [180, 0.25, 0.10]] },
+        { id: 'gameover', name: '💀 ゲームオーバー', cat: 'damage', wave: 'square', notes: [[523.25, 0, 0.13], [493.88, 0.15, 0.13], [466.16, 0.30, 0.13], [440, 0.45, 0.32]] },
+        { id: 'robot', name: '🤖 ロボット起動音', cat: 'ui', wave: 'square', notes: [[330, 0, 0.05], [660, 0.06, 0.05], [440, 0.12, 0.05], [880, 0.18, 0.12]] },
+        { id: 'charge', name: '🔋 エネルギー充填', cat: 'action', wave: 'square', notes: [[220, 0, 0.05], [293.66, 0.05, 0.05], [392, 0.10, 0.05], [523.25, 0.15, 0.05], [698.46, 0.20, 0.05], [987.77, 0.25, 0.14]] }
+    ];
+
+    const BGM_PRESETS = [
+        { id: 'adventure', name: '🗡 8bit冒険フィールド', desc: '王道アクションの明るいループ', bpm: 140, notes: [523.25, 0, 659.25, 783.99, 0, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 523.25, 440, 0, 493.88, 0] },
+        { id: 'ringtone', name: '📱 ガラケー着信メロディ', desc: '懐かしの2000年代携帯風', bpm: 150, notes: [783.99, 987.77, 1174.66, 987.77, 1318.51, 1174.66, 987.77, 783.99, 659.25, 783.99, 987.77, 0, 1174.66, 987.77, 783.99, 0] },
+        { id: 'cyber_runner', name: '⚡ サイバー疾走ステージ', desc: 'ハイスピードな電脳ベース＆リード', bpm: 165, notes: [329.63, 329.63, 659.25, 329.63, 587.33, 329.63, 493.88, 587.33, 329.63, 329.63, 783.99, 659.25, 587.33, 493.88, 440, 493.88] },
+        { id: 'boss_battle', name: '🔥 緊迫ボスバトル', desc: 'スリリングな半音進行ループ', bpm: 160, notes: [220, 233.08, 220, 261.63, 220, 233.08, 220, 293.66, 220, 233.08, 220, 329.63, 311.13, 293.66, 261.63, 233.08] },
+        { id: 'dungeon', name: '🏰 地下ダンジョン探索', desc: 'ミステリアスな低音アルペジオ', bpm: 115, notes: [220, 261.63, 329.63, 261.63, 207.65, 261.63, 329.63, 261.63, 196, 246.94, 293.66, 246.94, 185, 220, 277.18, 0] },
+        { id: 'shop_town', name: '🏪 道具屋・街のテーマ', desc: 'ほのぼの軽快なショップBGM', bpm: 125, notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 0] },
+        { id: 'space_cruise', name: '🛸 宇宙ステーション浮遊', desc: 'SF・ロボラボ向け浮遊ループ', bpm: 110, notes: [440, 0, 659.25, 880, 0, 783.99, 659.25, 0, 392, 0, 587.33, 783.99, 0, 659.25, 587.33, 0] },
+        { id: 'puzzle', name: '🧩 パズル思考タイム', desc: 'リズミカルで集中できるループ', bpm: 130, notes: [659.25, 523.25, 587.33, 493.88, 523.25, 440, 493.88, 392, 440, 523.25, 587.33, 659.25, 587.33, 523.25, 493.88, 0] },
+        { id: 'victory_loop', name: '🏆 リザルト・表彰式', desc: '達成感たっぷりのファンファーレ循環', bpm: 145, notes: [523.25, 659.25, 783.99, 1046.5, 0, 783.99, 1046.5, 0, 587.33, 739.99, 880, 1174.66, 0, 1046.5, 1318.51, 0] },
+        { id: 'night_chill', name: '🌙 深夜コーディング', desc: '落ち着いたレトロチルループ', bpm: 95, notes: [349.23, 440, 523.25, 659.25, 587.33, 440, 392, 0, 329.63, 392, 493.88, 587.33, 523.25, 392, 349.23, 0] }
+    ];
+
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+    let selectedSfx = SFX_PRESETS[0];
+    let selectedBgm = BGM_PRESETS[0];
+    let audioCtx = null;
+    let activeLoopTimer = null;
+    let activeLoopType = null; // 'bgm' | 'piano'
+    let loopStep = 0;
+
+    // ピアノ16ステップシーケンサー状態
+    let pianoSteps = Array(16).fill(null);
+    let selectedSeqIndex = 0;
+
+    function getUniqueStamp() {
+        const d = new Date();
+        const pad = (n, w = 2) => String(n).padStart(w, '0');
+        return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2300);
+    }
+
+    function ensureAudioCtx() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }
+
+    function initVisualizers() {
+        ['viz-sfx', 'viz-bgm', 'viz-piano'].forEach(id => {
+            const box = document.getElementById(id);
+            box.innerHTML = '';
+            for (let i = 0; i < 20; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'viz-bar';
+                box.appendChild(bar);
+            }
+        });
+    }
+
+    function pulseVisualizer(vizId) {
+        const box = document.getElementById(vizId);
+        if (!box) return;
+        const bars = box.querySelectorAll('.viz-bar');
+        bars.forEach(bar => {
+            const h = 20 + Math.floor(Math.random() * 80);
+            bar.style.height = `${h}%`;
+        });
+        clearTimeout(box._t);
+        box._t = setTimeout(() => {
+            bars.forEach(bar => { bar.style.height = '15%'; });
+        }, 160);
+    }
+
+    function switchTab(tabName, btnEl) {
+        stopAllAudio();
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+        btnEl.classList.add('active');
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+    }
+
+    function playTone(ctx, freq, startTime, durSec, wave = 'square', vol = 0.05) {
+        if (!freq || freq <= 0) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(vol, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.max(0.02, durSec));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + Math.max(0.02, durSec));
+    }
+
+    function stopAllAudio() {
+        if (activeLoopTimer) {
+            clearInterval(activeLoopTimer);
+            activeLoopTimer = null;
+        }
+        activeLoopType = null;
+        loopStep = 0;
+        const bgmBtn = document.getElementById('bgm-play-btn');
+        const pianoBtn = document.getElementById('piano-play-btn');
+        if (bgmBtn) bgmBtn.textContent = '▶ BGMループ再生';
+        if (pianoBtn) pianoBtn.textContent = '▶ 自作曲を再生';
+        document.querySelectorAll('.seq-step').forEach(el => el.classList.remove('playing'));
+    }
+
+    // ==================== SFX LOGIC ====================
+    function renderSfxList() {
+        const cat = document.getElementById('sfx-cat-filter').value;
+        const q = document.getElementById('sfx-search').value.trim().toLowerCase();
+        const grid = document.getElementById('sfx-preset-grid');
+        grid.innerHTML = '';
+
+        const filtered = SFX_PRESETS.filter(item => {
+            const matchCat = cat === 'all' || item.cat === cat;
+            const matchQ = !q || item.name.toLowerCase().includes(q) || item.id.includes(q);
+            return matchCat && matchQ;
+        });
+
+        document.getElementById('sfx-count-badge').textContent = `${filtered.length} / ${SFX_PRESETS.length} presets`;
+
+        filtered.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'preset-item' + (selectedSfx.id === item.id ? ' active' : '');
+            btn.innerHTML = `<span class="preset-item-title">${item.name}</span><span class="preset-item-sub">${item.wave} / ${item.notes.length} notes</span>`;
+            btn.onclick = () => {
+                selectedSfx = item;
+                document.getElementById('sfx-wave').value = item.wave;
+                renderSfxList();
+                updateSfxOutput();
+                playCurrentSfx();
+            };
+            grid.appendChild(btn);
+        });
+    }
+
+    function getComputedSfxNotes() {
+        const speed = parseFloat(document.getElementById('sfx-speed').value) || 1.0;
+        const pitch = parseFloat(document.getElementById('sfx-pitch').value) || 1.0;
+        return selectedSfx.notes.map(([f, off, dur]) => [
+            Number((f * pitch).toFixed(2)),
+            Number((off / speed).toFixed(3)),
+            Number((dur / speed).toFixed(3))
+        ]);
+    }
+
+    function updateSfxOutput() {
+        const wave = document.getElementById('sfx-wave').value;
+        const speed = parseFloat(document.getElementById('sfx-speed').value) || 1.0;
+        const pitch = parseFloat(document.getElementById('sfx-pitch').value) || 1.0;
+        document.getElementById('sfx-speed-lbl').textContent = `${speed.toFixed(1)}x`;
+        document.getElementById('sfx-pitch-lbl').textContent = `${pitch.toFixed(2)}x`;
+
+        const notes = getComputedSfxNotes();
+        const code = `// SFX: ${selectedSfx.name} (${wave})
+function playSfx_${selectedSfx.id.replace(/[^a-zA-Z0-9_]/g, '_')}() {
+  const notes = ${JSON.stringify(notes)};
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const now = ctx.currentTime;
+  notes.forEach(([freq, offset, dur]) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "${wave}";
+    osc.frequency.setValueAtTime(freq, now + offset);
+    gain.gain.setValueAtTime(0.05, now + offset);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now + offset); osc.stop(now + offset + dur);
+  });
+}`;
+        document.getElementById('sfx-code-box').value = code;
+    }
+
+    function playCurrentSfx() {
+        const wave = document.getElementById('sfx-wave').value;
+        const notes = getComputedSfxNotes();
+        try {
+            const ctx = ensureAudioCtx();
+            const now = ctx.currentTime;
+            notes.forEach(([f, off, dur]) => playTone(ctx, f, now + off, dur, wave, 0.055));
+            pulseVisualizer('viz-sfx');
+        } catch (e) {}
+    }
+
+    function randomizeSfx() {
+        const waves = ['square', 'triangle', 'sawtooth', 'sine'];
+        const randWave = waves[Math.floor(Math.random() * waves.length)];
+        const count = 2 + Math.floor(Math.random() * 4);
+        const notes = [];
+        let t = 0;
+        for (let i = 0; i < count; i++) {
+            const freq = Math.round(180 + Math.random() * 1200);
+            const dur = Number((0.04 + Math.random() * 0.09).toFixed(2));
+            notes.push([freq, Number(t.toFixed(2)), dur]);
+            t += dur * 0.95;
+        }
+        selectedSfx = { id: 'custom_gacha', name: '🎲 ガチャ生成SE', cat: 'action', wave: randWave, notes };
+        document.getElementById('sfx-wave').value = randWave;
+        document.getElementById('sfx-speed').value = 1.0;
+        document.getElementById('sfx-pitch').value = 1.0;
+        renderSfxList();
+        updateSfxOutput();
+        playCurrentSfx();
+    }
+
+    // ==================== BGM CATALOG LOGIC ====================
+    function renderBgmList() {
+        const grid = document.getElementById('bgm-preset-grid');
+        grid.innerHTML = '';
+        BGM_PRESETS.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'preset-item' + (selectedBgm.id === item.id ? ' active' : '');
+            btn.innerHTML = `<span class="preset-item-title">${item.name}</span><span class="preset-item-sub">${item.desc} (BPM ${item.bpm})</span>`;
+            btn.onclick = () => {
+                const wasPlaying = activeLoopType === 'bgm';
+                stopAllAudio();
+                selectedBgm = item;
+                document.getElementById('bgm-bpm').value = item.bpm;
+                renderBgmList();
+                updateBgmOutput();
+                if (wasPlaying) toggleCatalogBgm();
+            };
+            grid.appendChild(btn);
+        });
+    }
+
+    function updateBgmOutput() {
+        const wave = document.getElementById('bgm-wave').value;
+        const bpm = parseInt(document.getElementById('bgm-bpm').value, 10) || 135;
+        document.getElementById('bgm-bpm-lbl').textContent = String(bpm);
+        const stepSec = Number((60 / bpm / 2).toFixed(3));
+
+        const code = `// BGM Loop: ${selectedBgm.name} (BPM ${bpm} / ${wave})
+const BGM_NOTES = ${JSON.stringify(selectedBgm.notes)};
+let bgmIdx = 0;
+const bgmTimer = setInterval(() => {
+  const freq = BGM_NOTES[bgmIdx % BGM_NOTES.length];
+  if (freq > 0) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "${wave}";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ${Number((stepSec * 0.85).toFixed(3))});
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + ${Number((stepSec * 0.85).toFixed(3))});
+  }
+  bgmIdx++;
+}, ${Math.round(stepSec * 1000)});`;
+        document.getElementById('bgm-code-box').value = code;
+    }
+
+    function toggleCatalogBgm() {
+        if (activeLoopType === 'bgm') {
+            stopAllAudio();
+            return;
+        }
+        stopAllAudio();
+        activeLoopType = 'bgm';
+        const btn = document.getElementById('bgm-play-btn');
+        btn.textContent = '⏹ BGM停止';
+
+        const tick = () => {
+            const wave = document.getElementById('bgm-wave').value;
+            const bpm = parseInt(document.getElementById('bgm-bpm').value, 10) || 135;
+            const stepSec = 60 / bpm / 2;
+            const freq = selectedBgm.notes[loopStep % selectedBgm.notes.length];
+            if (freq > 0) {
+                try {
+                    const ctx = ensureAudioCtx();
+                    playTone(ctx, freq, ctx.currentTime, stepSec * 0.85, wave, 0.04);
+                    pulseVisualizer('viz-bgm');
+                } catch (e) {}
+            }
+            loopStep = (loopStep + 1) % selectedBgm.notes.length;
+        };
+
+        const initBpm = parseInt(document.getElementById('bgm-bpm').value, 10) || 135;
+        tick();
+        activeLoopTimer = setInterval(tick, Math.round((60 / initBpm / 2) * 1000));
+    }
+
+    // ==================== PIANO & COMPOSER LOGIC ====================
+    function midiToFreq(midi) {
+        return Number((440 * Math.pow(2, (midi - 69) / 12)).toFixed(2));
+    }
+
+    function renderPiano() {
+        const container = document.getElementById('piano-keys');
+        container.innerHTML = '';
+        const baseOctave = parseInt(document.getElementById('piano-octave').value, 10) || 4;
+        const startMidi = (baseOctave + 1) * 12; // C of baseOctave
+        const semitoneOffsets = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; // C to E (+1 oct)
+
+        const whiteIndices = [];
+        semitoneOffsets.forEach(off => {
+            const midi = startMidi + off;
+            const noteIdx = midi % 12;
+            const isBlack = [1, 3, 6, 8, 10].includes(noteIdx);
+            const oct = Math.floor(midi / 12) - 1;
+            const label = `${NOTE_NAMES[noteIdx]}${oct}`;
+            const freq = midiToFreq(midi);
+
+            if (!isBlack) {
+                const btn = document.createElement('div');
+                btn.className = 'white-key';
+                btn.textContent = label;
+                btn.onpointerdown = (e) => {
+                    e.preventDefault();
+                    triggerPianoNote(label, freq, btn);
+                };
+                container.appendChild(btn);
+                whiteIndices.push(off);
+            }
+        });
+
+        const totalWhites = whiteIndices.length;
+        let whiteCounter = 0;
+        semitoneOffsets.forEach(off => {
+            const midi = startMidi + off;
+            const noteIdx = midi % 12;
+            const isBlack = [1, 3, 6, 8, 10].includes(noteIdx);
+            if (!isBlack) {
+                whiteCounter++;
+            } else {
+                const oct = Math.floor(midi / 12) - 1;
+                const label = `${NOTE_NAMES[noteIdx]}${oct}`;
+                const freq = midiToFreq(midi);
+                const btn = document.createElement('div');
+                btn.className = 'black-key';
+                btn.textContent = NOTE_NAMES[noteIdx];
+                const leftPct = ((whiteCounter - 0.32) / totalWhites) * 100;
+                btn.style.left = `${leftPct}%`;
+                btn.onpointerdown = (e) => {
+                    e.preventDefault();
+                    triggerPianoNote(label, freq, btn);
+                };
+                container.appendChild(btn);
+            }
+        });
+    }
+
+    function triggerPianoNote(label, freq, keyEl) {
+        const wave = document.getElementById('piano-wave').value;
+        try {
+            const ctx = ensureAudioCtx();
+            playTone(ctx, freq, ctx.currentTime, 0.22, wave, 0.055);
+            pulseVisualizer('viz-piano');
+        } catch (e) {}
+
+        if (keyEl) {
+            keyEl.classList.add('pressed');
+            setTimeout(() => keyEl.classList.remove('pressed'), 140);
+        }
+
+        pianoSteps[selectedSeqIndex] = { label, freq };
+        selectedSeqIndex = (selectedSeqIndex + 1) % 16;
+        renderSeqGrid();
+        updatePianoOutput();
+    }
+
+    function insertRestStep() {
+        pianoSteps[selectedSeqIndex] = null;
+        selectedSeqIndex = (selectedSeqIndex + 1) % 16;
+        renderSeqGrid();
+        updatePianoOutput();
+    }
+
+    function clearSequence() {
+        stopAllAudio();
+        pianoSteps = Array(16).fill(null);
+        selectedSeqIndex = 0;
+        renderSeqGrid();
+        updatePianoOutput();
+    }
+
+    function fillDemoMelody() {
+        const demo = [
+            ['C5', 523.25], ['E5', 659.25], ['G5', 783.99], ['E5', 659.25],
+            ['A5', 880.00], ['G5', 783.99], ['E5', 659.25], null,
+            ['D5', 587.33], ['F5', 698.46], ['A5', 880.00], ['G5', 783.99],
+            ['E5', 659.25], ['D5', 587.33], ['C5', 523.25], null
+        ];
+        pianoSteps = demo.map(d => d ? { label: d[0], freq: d[1] } : null);
+        selectedSeqIndex = 0;
+        renderSeqGrid();
+        updatePianoOutput();
+    }
+
+    function renderSeqGrid() {
+        const grid = document.getElementById('seq-grid');
+        grid.innerHTML = '';
+        pianoSteps.forEach((step, idx) => {
+            const div = document.createElement('div');
+            div.className = 'seq-step' + (idx === selectedSeqIndex ? ' selected' : '');
+            div.id = `seq-cell-${idx}`;
+            div.innerHTML = `<div class="seq-step-num">#${idx + 1}</div><div class="seq-step-note">${step ? step.label : 'ー'}</div>`;
+            div.onclick = () => {
+                selectedSeqIndex = idx;
+                renderSeqGrid();
+                if (step) {
+                    try {
+                        const ctx = ensureAudioCtx();
+                        playTone(ctx, step.freq, ctx.currentTime, 0.18, document.getElementById('piano-wave').value, 0.05);
+                    } catch (e) {}
+                }
+            };
+            grid.appendChild(div);
+        });
+    }
+
+    function updatePianoOutput() {
+        const wave = document.getElementById('piano-wave').value;
+        const bpm = Math.max(60, parseInt(document.getElementById('piano-bpm').value, 10) || 130);
+        document.getElementById('piano-bpm-lbl').textContent = String(bpm);
+        const stepSec = Number((60 / bpm / 2).toFixed(3));
+        const freqs = pianoSteps.map(s => s ? s.freq : 0);
+        const labels = pianoSteps.map(s => s ? s.label : '-').join(' ');
+
+        const code = `// 自作メロディ (${labels})
+// Wave: ${wave} / BPM: ${bpm}
+const CUSTOM_MELODY = ${JSON.stringify(freqs)};
+
+function playCustomMelody(loop = false) {
+  let i = 0;
+  const timer = setInterval(() => {
+    const f = CUSTOM_MELODY[i % CUSTOM_MELODY.length];
+    if (f > 0) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "${wave}";
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.05, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ${Number((stepSec * 0.85).toFixed(3))});
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + ${Number((stepSec * 0.85).toFixed(3))});
+    }
+    i++;
+    if (!loop && i >= CUSTOM_MELODY.length) clearInterval(timer);
+  }, ${Math.round(stepSec * 1000)});
+  return timer;
+}`;
+        document.getElementById('piano-code-box').value = code;
+    }
+
+    function togglePianoSeq() {
+        if (activeLoopType === 'piano') {
+            stopAllAudio();
+            return;
+        }
+        stopAllAudio();
+        activeLoopType = 'piano';
+        document.getElementById('piano-play-btn').textContent = '⏹ 再生停止';
+
+        const bpm = Math.max(60, parseInt(document.getElementById('piano-bpm').value, 10) || 130);
+        const stepSec = 60 / bpm / 2;
+
+        const tick = () => {
+            document.querySelectorAll('.seq-step').forEach(el => el.classList.remove('playing'));
+            const cell = document.getElementById(`seq-cell-${loopStep}`);
+            if (cell) cell.classList.add('playing');
+
+            const step = pianoSteps[loopStep];
+            if (step && step.freq > 0) {
+                try {
+                    const ctx = ensureAudioCtx();
+                    const wave = document.getElementById('piano-wave').value;
+                    playTone(ctx, step.freq, ctx.currentTime, stepSec * 0.85, wave, 0.055);
+                    pulseVisualizer('viz-piano');
+                } catch (e) {}
+            }
+            loopStep = (loopStep + 1) % 16;
+        };
+
+        tick();
+        activeLoopTimer = setInterval(tick, Math.round(stepSec * 1000));
+    }
+
+    // ==================== WAV RENDERING & WEB SHARE ====================
+    function sampleWave(wave, phase) {
+        const p = phase - Math.floor(phase);
+        if (wave === 'square') return p < 0.5 ? 1 : -1;
+        if (wave === 'sawtooth') return 2 * p - 1;
+        if (wave === 'triangle') return 1 - 4 * Math.abs(Math.round(p - 0.25) - (p - 0.25));
+        return Math.sin(2 * Math.PI * p);
+    }
+
+    function buildWavBlob(mode) {
+        const sampleRate = 22050;
+        let wave = 'square';
+        let events = [];
+        let totalDur = 0.6;
+
+        if (mode === 'sfx') {
+            wave = document.getElementById('sfx-wave').value;
+            events = getComputedSfxNotes();
+            totalDur = Math.max(0.25, ...events.map(([, off, dur]) => off + dur + 0.05));
+        } else if (mode === 'bgm') {
+            wave = document.getElementById('bgm-wave').value;
+            const bpm = parseInt(document.getElementById('bgm-bpm').value, 10) || 135;
+            const stepSec = 60 / bpm / 2;
+            totalDur = stepSec * selectedBgm.notes.length;
+            selectedBgm.notes.forEach((freq, idx) => {
+                if (freq > 0) events.push([freq, idx * stepSec, stepSec * 0.85]);
+            });
+        } else {
+            wave = document.getElementById('piano-wave').value;
+            const bpm = Math.max(60, parseInt(document.getElementById('piano-bpm').value, 10) || 130);
+            const stepSec = 60 / bpm / 2;
+            totalDur = stepSec * 16;
+            pianoSteps.forEach((step, idx) => {
+                if (step && step.freq > 0) events.push([step.freq, idx * stepSec, stepSec * 0.85]);
+            });
+        }
+
+        const numSamples = Math.ceil(sampleRate * totalDur);
+        const samples = new Float32Array(numSamples);
+
+        for (let i = 0; i < numSamples; i++) {
+            const t = i / sampleRate;
+            let amp = 0;
+            for (const [freq, start, dur] of events) {
+                if (t >= start && t <= start + dur) {
+                    const env = Math.max(0, 1 - (t - start) / dur);
+                    amp += sampleWave(wave, freq * t) * env * 0.24;
+                }
+            }
+            samples[i] = Math.max(-1, Math.min(1, amp));
+        }
+
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples * 2, true);
+
+        let offset = 44;
+        for (let i = 0; i < numSamples; i++) {
+            const s = Math.max(-1, Math.min(1, samples[i]));
+            view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+            offset += 2;
+        }
+        return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function getFileName(mode) {
+        const stamp = getUniqueStamp();
+        if (mode === 'sfx') return `sfx_${selectedSfx.id}_${stamp}.wav`;
+        if (mode === 'bgm') return `bgm_${selectedBgm.id}_${stamp}.wav`;
+        return `piano_melody_${stamp}.wav`;
+    }
+
+    function downloadWav(mode) {
+        const blob = buildWavBlob(mode);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getFileName(mode);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('WAV音声ファイルをダウンロードしました！');
+    }
+
+    function copyText(boxId, msg) {
+        const val = document.getElementById(boxId).value;
+        navigator.clipboard.writeText(val).then(() => showToast(msg));
+    }
+
+    async function shareContent(mode) {
+        const boxId = mode === 'sfx' ? 'sfx-code-box' : (mode === 'bgm' ? 'bgm-code-box' : 'piano-code-box');
+        const codeText = document.getElementById(boxId).value;
+        const wavBlob = buildWavBlob(mode);
+        const fileName = getFileName(mode);
+
+        if (navigator.share && typeof File !== 'undefined') {
+            const file = new File([wavBlob], fileName, { type: 'audio/wav' });
+            const sharePayload = {
+                title: `Chiptune ${mode.toUpperCase()} (${fileName})`,
+                text: codeText,
+                files: [file]
+            };
+            try {
+                if (!navigator.canShare || navigator.canShare(sharePayload)) {
+                    await navigator.share(sharePayload);
+                    showToast('WAV音声とコードを共有しました！');
+                    return;
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+            // ファイル共有非対応ブラウザはテキストのみ共有へフォールバック
+            try {
+                await navigator.share({ title: `Chiptune ${mode.toUpperCase()} Code`, text: codeText });
+                showToast('コードを共有しました！');
+                return;
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+        }
+
+        try { await navigator.clipboard.writeText(codeText); } catch (e) {}
+        downloadWav(mode);
+        showToast('共有非対応環境のため、コードコピー＆WAV保存を実行しました！');
+    }
+
+    function initCyberPwaManifest() {
+        try {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192"><rect width="64" height="64" rx="14" fill="#090d16"/><rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#00f0ff" stroke-width="2"/><path d="M26 44V18l22-4v24" fill="none" stroke="#00ff88" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="44" r="6" fill="#00f0ff"/><circle cx="42" cy="40" r="6" fill="#c084fc"/></svg>`;
+            const iconB64 = btoa(unescape(encodeURIComponent(svgIcon)));
+            const iconUri = `data:image/svg+xml;base64,${iconB64}`;
+
+            let iconLink = document.querySelector('link[rel="icon"]');
+            if (!iconLink) {
+                iconLink = document.createElement('link');
+                iconLink.rel = 'icon';
+                document.head.appendChild(iconLink);
+            }
+            iconLink.href = iconUri;
+
+            const manifest = {
+                name: "Cyber Chiptune & SFX Forge",
+                short_name: "ChiptunePWA",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#090d16",
+                theme_color: "#00f0ff",
+                icons: [{
+                    src: iconUri,
+                    sizes: "192x192",
+                    type: "image/svg+xml",
+                    purpose: "any"
+                }]
+            };
+            const manB64 = btoa(unescape(encodeURIComponent(JSON.stringify(manifest))));
+            let manLink = document.querySelector('link[rel="manifest"]');
+            if (!manLink) {
+                manLink = document.createElement('link');
+                manLink.rel = 'manifest';
+                document.head.appendChild(manLink);
+            }
+            manLink.href = `data:application/manifest+json;base64,${manB64}`;
+        } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        initCyberPwaManifest();
+        initVisualizers();
+        renderSfxList();
+        updateSfxOutput();
+        renderBgmList();
+        updateBgmOutput();
+        renderPiano();
+        fillDemoMelody();
+    });
+</script>
+</body>
+</html>
